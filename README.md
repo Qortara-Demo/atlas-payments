@@ -17,6 +17,6 @@ It listens on http://127.0.0.1:4300, on this computer only.
 | `POST /v1/payments/{id}/capture` | takes the authorized amount |
 | `POST /v1/payments/{id}/refund` | gives the full amount back |
 
-Known problem: a capture that times out at the provider can charge twice when it's sent again. See the open issues before you build on this.
+A capture whose answer gets lost is sent once more with the same key, so the provider charges once.
 
 Tests run through the shared workflow in [atlas-platform](https://github.com/Qortara-Demo/atlas-platform). Order ids will come from [atlas-commerce-api](https://github.com/Qortara-Demo/atlas-commerce-api). See the [architecture](ARCHITECTURE_INDEX.md) and [what governance still needs](docs/governance-preparation.md).

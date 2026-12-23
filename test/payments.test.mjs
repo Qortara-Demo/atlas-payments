@@ -26,11 +26,19 @@ test('bad orders and amounts are refused', () => {
   }
 });
 
-test('a capture sent again after a timeout charges once', { todo: 'known problem, see issue #3' }, async () => {
+test('a capture sent again after a timeout charges once', async () => {
   const { provider, payments } = setup();
   const { id } = payments.authorize({ orderId: 'order-1002', amountCents: 1250 });
-  provider.loseAnswers(1);
+  provider.loseAnswers(2);
   await assert.rejects(payments.capture(id), /timeout/);
   await payments.capture(id);
+  assert.equal(provider.charges.length, 1);
+});
+
+test('one lost answer is retried without a second charge', async () => {
+  const { provider, payments } = setup();
+  const { id } = payments.authorize({ orderId: 'order-1005', amountCents: 1800 });
+  provider.loseAnswers(1);
+  assert.equal((await payments.capture(id)).state, 'captured');
   assert.equal(provider.charges.length, 1);
 });
