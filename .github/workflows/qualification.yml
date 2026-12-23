@@ -1,0 +1,16 @@
+name: Demo qualification
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: demo-qualification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  node:
+    name: Node 22
+    uses: Qortara-Demo/atlas-platform/.github/workflows/node-qualification.yml@a32eb575a11ded5876ee4a838a39d0442f3a3f2b # part of v0.2.0
