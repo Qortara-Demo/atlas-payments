@@ -5,6 +5,16 @@ export function createPayments({ provider }) {
     if (!payment) throw new Error('unknown payment');
     return payment;
   };
+  // The key makes the provider answer a repeat with the first charge instead of a new one.
+  const chargeOnce = async payment => {
+    const request = { paymentId: payment.id, amountCents: payment.amountCents, key: `capture:${payment.id}` };
+    try {
+      return await provider.charge(request);
+    } catch (error) {
+      if (error.message !== 'provider timeout') throw error;
+      return provider.charge(request);
+    }
+  };
   return {
     get: id => ({ ...find(id) }),
     authorize({ orderId, amountCents } = {}) {
@@ -17,7 +27,7 @@ export function createPayments({ provider }) {
     async capture(id) {
       const payment = find(id);
       if (payment.state !== 'authorized') throw new Error('payment is not authorized');
-      payment.chargeId = await provider.charge({ paymentId: id, amountCents: payment.amountCents });
+      payment.chargeId = await chargeOnce(payment);
       payment.state = 'captured';
       return { ...payment };
     },
