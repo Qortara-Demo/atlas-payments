@@ -14,7 +14,10 @@ export function createPaymentsApi({ provider = createFakeProvider() } = {}) {
       if (req.method === 'GET' && req.url === '/health') return send(200, { status: 'ok', mode: 'demo' });
       if (req.method === 'POST' && req.url === '/v1/payments') return send(201, payments.authorize(await readBody(req)));
       const match = /^\/v1\/payments\/(pay_\d+)\/(capture|refund)$/.exec(req.url);
-      if (req.method === 'POST' && match) return send(200, await payments[match[2]](match[1]));
+      if (req.method === 'POST' && match) {
+        const options = match[2] === 'refund' && req.headers['content-type'] ? await readBody(req) : undefined;
+        return send(200, await payments[match[2]](match[1], options));
+      }
       send(404, { error: 'not found' });
     } catch (error) {
       send(error.message === 'provider timeout' ? 504 : 400, { error: error.message });

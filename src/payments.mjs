@@ -21,11 +21,13 @@ export function createPayments({ provider }) {
       payment.state = 'captured';
       return { ...payment };
     },
-    refund(id) {
+    refund(id, { amountCents } = {}) {
       const payment = find(id);
-      if (payment.state !== 'captured') throw new Error('payment is not captured');
-      payment.refundedCents = payment.amountCents;
-      payment.state = 'refunded';
+      if (!['captured', 'partly-refunded'].includes(payment.state)) throw new Error('payment is not captured');
+      const amount = amountCents ?? payment.amountCents - payment.refundedCents;
+      if (!Number.isInteger(amount) || amount < 1 || amount > payment.amountCents) throw new Error('invalid refund amount');
+      payment.refundedCents += amount;
+      payment.state = payment.refundedCents === payment.amountCents ? 'refunded' : 'partly-refunded';
       return { ...payment };
     },
   };

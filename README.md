@@ -15,7 +15,7 @@ It listens on http://127.0.0.1:4300, on this computer only.
 |---|---|
 | `POST /v1/payments` with `{"orderId":"order-1001","amountCents":3600}` | authorizes |
 | `POST /v1/payments/{id}/capture` | takes the authorized amount |
-| `POST /v1/payments/{id}/refund` | gives the full amount back |
+| `POST /v1/payments/{id}/refund` | gives back what's left, or part of it with `{"amountCents":1000}` |
 
 Known problem: a capture that times out at the provider can charge twice when it's sent again. See the open issues before you build on this.
 

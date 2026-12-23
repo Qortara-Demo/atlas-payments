@@ -34,3 +34,20 @@ test('a capture sent again after a timeout charges once', { todo: 'known problem
   await payments.capture(id);
   assert.equal(provider.charges.length, 1);
 });
+
+test('a payment can be refunded in parts', async () => {
+  const { payments } = setup();
+  const { id } = payments.authorize({ orderId: 'order-1003', amountCents: 3000 });
+  await payments.capture(id);
+  assert.equal(payments.refund(id, { amountCents: 1000 }).state, 'partly-refunded');
+  assert.equal(payments.refund(id).refundedCents, 3000);
+});
+
+test('refunds never add up to more than was captured', async () => {
+  const { payments } = setup();
+  const { id } = payments.authorize({ orderId: 'order-1004', amountCents: 3000 });
+  await payments.capture(id);
+  payments.refund(id, { amountCents: 2000 });
+  assert.throws(() => payments.refund(id, { amountCents: 2000 }), /invalid refund amount/);
+  assert.equal(payments.get(id).refundedCents, 2000);
+});
